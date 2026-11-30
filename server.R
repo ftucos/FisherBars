@@ -46,7 +46,7 @@ function(input, output, session) {
             table,
             colHeaders = headers,
             rowHeaders = as.character(seq_len(nrow(table))),
-            colWidths = c(200, 120, 120),
+            colWidths = c(160, 90, 90),
             beforePaste = header_paste_js
         ) |>
             hot_table(allowInsertColumn = FALSE, allowRemoveColumn = FALSE) |>
@@ -54,6 +54,13 @@ function(input, output, session) {
             hot_col(2:3, format = "0[.]0000") |>
             hot_context_menu(allowColEdit = FALSE)
     })
+
+    # Colour settings are labelled with the names of the conditions
+    output$color1_label <- renderText(conditions()[1])
+    output$color2_label <- renderText(conditions()[2])
+    # Ready before their section is opened
+    outputOptions(output, "color1_label", suspendWhenHidden = FALSE)
+    outputOptions(output, "color2_label", suspendWhenHidden = FALSE)
 
     checked <- reactive(check_input(counts_input(), conditions()))
 

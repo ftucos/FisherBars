@@ -1,91 +1,184 @@
+# Layout: the main area has the steps needed for every analysis (data, analysis)
+# and their results. Everything that only changes the look of the plot is in the
+# sidebar, which is smaller, grey, mostly closed, and can be hidden.
+
 size_input <- function(id, label, value, min, max, step) {
     numericInput(id, label, value = value, min = min, max = max, step = step)
 }
+
+small_select <- function(id, label, choices, selected = choices[[1]]) {
+    div(
+        class = "d-flex align-items-center gap-2 small text-body-secondary",
+        tags$label(`for` = id, class = "mb-0 text-nowrap", label),
+        tags$select(
+            id = id, class = "form-select form-select-sm w-auto",
+            lapply(seq_along(choices), function(i) {
+                tags$option(
+                    value = choices[[i]],
+                    selected = if (choices[[i]] == selected) NA,
+                    names(choices)[i]
+                )
+            })
+        )
+    )
+}
+
+# Card for one of the main steps, with a large numbered title
+step_card <- function(number, title, ...) {
+    card(
+        class = "step-card",
+        card_body(
+            fillable = FALSE,
+            h2(class = "step-title", span(class = "step-number", number), title),
+            ...
+        )
+    )
+}
+
+styles <- "
+.step-title {
+    display: flex; align-items: center; gap: 0.6rem;
+    margin-bottom: 0.75rem; font-size: 1.25rem; font-weight: 600;
+}
+.step-number {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 1.75rem; height: 1.75rem; border-radius: 50%;
+    background: var(--bs-primary); color: white; font-size: 1rem;
+}
+.step-card .control-label { font-weight: 600; }
+.section-title { margin: 0; font-size: 1.25rem; font-weight: 600; }
+.results-title { margin: 0; font-size: 1rem; font-weight: 600; }
+
+/* The columns go one below the other when there is not enough space */
+.main-grid {
+    display: grid; gap: 1rem; align-items: start; margin-bottom: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 430px), 1fr));
+}
+.main-grid > * { min-width: 0; }
+.main-steps { display: flex; flex-direction: column; gap: 1rem; }
+.main-grid .card, .main-steps .card { margin-bottom: 0; }
+
+/* Secondary settings: smaller and quieter than the main steps */
+.plot-settings { font-size: 0.8125rem; }
+.plot-settings .settings-title {
+    margin: 0; font-size: 0.9375rem; font-weight: 600;
+    color: var(--bs-secondary-color);
+}
+.plot-settings .accordion {
+    --bs-accordion-bg: transparent;
+    --bs-accordion-active-bg: transparent;
+    --bs-accordion-btn-bg: transparent;
+}
+.plot-settings .accordion-button { font-size: 0.8125rem; font-weight: 500; }
+.plot-settings .form-control,
+.plot-settings .form-select,
+.plot-settings .selectize-input,
+.plot-settings .selectize-dropdown {
+    min-height: 0; padding: 0.25rem 0.5rem; font-size: 0.8125rem;
+}
+.plot-settings .selectize-dropdown { padding: 0; }
+.plot-settings .help-block { font-size: 0.75rem; }
+.plot-settings .shiny-input-container { width: 100%; min-width: 0; margin-bottom: 0.75rem; }
+.plot-settings .bslib-grid { gap: 0.75rem; }
+.plot-settings .bslib-grid > * { min-width: 0; }
+"
+
+plot_settings <- sidebar(
+    position = "right",
+    width = 290,
+    class = "plot-settings",
+    bg = "#F5F6F7",
+    fg = "#1D1F21",
+    h2(class = "settings-title", "Plot appearance"),
+    accordion(
+        multiple = TRUE,
+        open = "Size",
+        accordion_panel(
+            "Size",
+            layout_columns(
+                col_widths = c(6, 6),
+                size_input("height", "Height (cm)", 3, 0.5, 50, 0.5),
+                size_input("col_width", "Column (cm)", 1.5, 0.2, 20, 0.1)
+            ),
+            div(
+                class = "mb-3",
+                helpText(
+                    "Plot area only (inside the axes). Column: width for each group.",
+                    textOutput("size_info")
+                )
+            ),
+            sliderInput(
+                "bar_width", "Bar width (fraction of the column)",
+                0.2, 1, 0.7, 0.05, ticks = FALSE
+            )
+        ),
+        accordion_panel(
+            "Colours",
+            # Labelled with the names of the conditions
+            colourInput("color1", textOutput("color1_label", inline = TRUE), default_colors[1]),
+            colourInput("color2", textOutput("color2_label", inline = TRUE), default_colors[2])
+        ),
+        accordion_panel(
+            "Significance labels",
+            radioButtons(
+                "signif_label", "Show",
+                c("Asterisks" = "stars", "P-value" = "p", "None" = "none"),
+                inline = TRUE
+            ),
+            checkboxInput("hide_ns", "Hide non-significant comparisons", FALSE),
+            size_input("signif_text", "Text size (pt)", 8, 2, 40, 1)
+        ),
+        accordion_panel(
+            "Lines and text",
+            layout_columns(
+                col_widths = c(6, 6),
+                size_input("axis_text", "Axis labels (pt)", 8, 2, 40, 1),
+                size_input("axis_title", "Axis titles (pt)", 10, 2, 40, 1),
+                size_input("line_pt", "Lines (pt)", 0.75, 0.1, 5, 0.25),
+                selectInput("font", "Font", c("Arial", "Helvetica", "Times New Roman"))
+            )
+        ),
+        accordion_panel(
+            "Axes and legend",
+            textInput("y_title", "Y axis title", "Nuclei (%)"),
+            textInput("x_title", "X axis title", ""),
+            selectInput(
+                "x_angle", "X axis label angle",
+                c("Horizontal" = 0, "45°" = 45, "Vertical" = 90)
+            ),
+            selectInput(
+                "legend", "Legend",
+                c("Right" = "right", "Bottom" = "bottom", "None" = "none")
+            )
+        )
+    )
+)
 
 page_sidebar(
     title = "Fisher's exact test: stacked bar plot",
     window_title = "Fisher's exact test",
     theme = bs_theme(version = 5, preset = "shiny"),
     fillable = FALSE,
+    sidebar = plot_settings,
 
-    sidebar = sidebar(
-        width = 330,
-        accordion(
-            multiple = TRUE,
-            open = c("Conditions", "Statistics", "Plot size"),
-            accordion_panel(
-                "Conditions",
-                layout_columns(
-                    col_widths = c(7, 5),
-                    textInput("condition1", "First (bottom)", "Positive"),
-                    colourInput("color1", "Colour", default_colors[1]),
-                    textInput("condition2", "Second (top)", "Negative"),
-                    colourInput("color2", "Colour", default_colors[2])
-                )
-            ),
-            accordion_panel(
-                "Statistics",
-                selectInput("p_adjust", "P-value adjustment", adjust_methods, "holm"),
-                div(class = "mb-3", helpText("Used when there are more than two groups.")),
-                radioButtons(
-                    "signif_label", "Label on the plot",
-                    c("Asterisks" = "stars", "P-value" = "p", "None" = "none"),
-                    inline = TRUE
-                ),
-                checkboxInput("hide_ns", "Hide non-significant comparisons", FALSE)
-            ),
-            accordion_panel(
-                "Plot size",
+    tags$head(tags$style(HTML(styles))),
+
+    div(
+        class = "main-grid",
+        div(
+            class = "main-steps",
+            step_card(
+                1, "Data",
                 layout_columns(
                     col_widths = c(6, 6),
-                    size_input("height", "Height (cm)", 3, 0.5, 50, 0.5),
-                    size_input("col_width", "Width per column (cm)", 1.5, 0.2, 20, 0.1)
+                    textInput("condition1", "First condition (bottom)", "Positive"),
+                    textInput("condition2", "Second condition (top)", "Negative")
                 ),
-                div(
-                    class = "mb-3",
-                    helpText(
-                        "Size of the plot area only (inside the axes).",
-                        textOutput("size_info")
-                    )
-                ),
-                sliderInput("bar_width", "Bar width (fraction of the column)", 0.2, 1, 0.7, 0.05)
-            ),
-            accordion_panel(
-                "Lines and text",
-                layout_columns(
-                    col_widths = c(6, 6),
-                    size_input("line_pt", "Lines (pt)", 0.75, 0.1, 5, 0.25),
-                    size_input("axis_text", "Axis labels (pt)", 8, 2, 40, 1),
-                    size_input("axis_title", "Axis titles (pt)", 10, 2, 40, 1),
-                    size_input("signif_text", "Significance (pt)", 8, 2, 40, 1)
-                ),
-                textInput("y_title", "Y axis title", "Nuclei (%)"),
-                textInput("x_title", "X axis title", ""),
-                selectInput("font", "Font", c("Arial", "Helvetica", "Times New Roman")),
-                selectInput(
-                    "x_angle", "X axis label angle",
-                    c("Horizontal" = 0, "45°" = 45, "Vertical" = 90)
-                ),
-                selectInput(
-                    "legend", "Legend",
-                    c("Right" = "right", "Bottom" = "bottom", "None" = "none")
-                )
-            )
-        )
-    ),
-
-    layout_columns(
-        col_widths = breakpoints(sm = 12, xl = c(6, 6)),
-        class = "mb-3",
-        card(
-            card_header("Nuclei counts"),
-            card_body(
-                fillable = FALSE,
                 p(
                     class = "text-body-secondary small",
-                    "One group per row. Type or paste from Excel or GraphPad, starting",
-                    "from the Group column. If you include the header row, it sets the",
-                    "names of the two conditions."
+                    "One group per row, with the nuclei counts. Type or paste from Excel or",
+                    "GraphPad, starting from the Group column. If you include the header",
+                    "row, it sets the names of the two conditions."
                 ),
                 rHandsontableOutput("counts", height = "auto"),
                 uiOutput("input_errors"),
@@ -94,23 +187,27 @@ page_sidebar(
                     actionButton("clear", "Clear table", class = "btn-sm"),
                     actionButton("example", "Load example", class = "btn-sm")
                 )
+            ),
+            step_card(
+                2, "Analysis",
+                p(
+                    class = "text-body-secondary small",
+                    "Two-sided Fisher's exact test. With more than two groups, every pair",
+                    "is compared and the p-values are adjusted."
+                ),
+                radioButtons(
+                    "p_adjust", "P-value adjustment",
+                    adjust_methods, "holm", inline = TRUE
+                )
             )
         ),
         card(
             card_header(
                 class = "d-flex justify-content-between align-items-center",
-                "Plot",
-                div(
-                    class = "d-flex align-items-center gap-2 small",
-                    "Preview zoom",
-                    tags$select(
-                        id = "zoom", class = "form-select form-select-sm w-auto",
-                        `aria-label` = "Preview zoom",
-                        tags$option(value = "1", "100%"),
-                        tags$option(value = "1.5", selected = NA, "150%"),
-                        tags$option(value = "2", "200%"),
-                        tags$option(value = "3", "300%")
-                    )
+                h2(class = "section-title", "Plot"),
+                small_select(
+                    "zoom", "Preview zoom",
+                    c("100%" = "1", "150%" = "1.5", "200%" = "2", "300%" = "3"), "1.5"
                 )
             ),
             card_body(
@@ -126,14 +223,10 @@ page_sidebar(
                 downloadButton("save_pdf", "PDF", class = "btn-sm"),
                 downloadButton("save_xlsx", "Excel", class = "btn-sm"),
                 div(
-                    class = "d-flex align-items-center gap-2 small ms-auto",
-                    "PNG resolution (dpi)",
-                    tags$select(
-                        id = "dpi", class = "form-select form-select-sm w-auto",
-                        `aria-label` = "PNG resolution",
-                        tags$option(value = "300", "300"),
-                        tags$option(value = "600", "600"),
-                        tags$option(value = "1200", "1200")
+                    class = "ms-auto",
+                    small_select(
+                        "dpi", "PNG resolution (dpi)",
+                        c("300" = "300", "600" = "600", "1200" = "1200")
                     )
                 )
             )
@@ -142,11 +235,11 @@ page_sidebar(
 
     card(
         class = "mb-3",
-        card_header("Percentages"),
+        card_header(h3(class = "results-title", "Percentages")),
         card_body(fillable = FALSE, div(class = "table-responsive", tableOutput("percentages")))
     ),
     card(
-        card_header("Fisher's exact test"),
+        card_header(h3(class = "results-title", "Fisher's exact test")),
         card_body(
             fillable = FALSE,
             textOutput("stats_info"),
