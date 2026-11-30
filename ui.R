@@ -155,8 +155,8 @@ plot_settings <- sidebar(
 )
 
 page_sidebar(
-    title = "Fisher's exact test: stacked bar plot",
-    window_title = "Fisher's exact test",
+    title = "FisherBars",
+    window_title = "FisherBars",
     theme = bs_theme(version = 5, preset = "shiny"),
     fillable = FALSE,
     sidebar = plot_settings,
