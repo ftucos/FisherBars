@@ -1,0 +1,13 @@
+name: FisherBars
+title: FisherBars
+username: tucos
+account: tucos
+server: shinyapps.io
+hostUrl: https://api.shinyapps.io/v1
+appId: 18552600
+appGuid:
+bundleId: 12886645
+url: https://tucos.shinyapps.io/FisherBars/
+version: 1
+asMultiple: FALSE
+asStatic: FALSE
