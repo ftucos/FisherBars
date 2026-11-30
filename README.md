@@ -63,7 +63,7 @@ The project uses [renv](https://rstudio.github.io/renv/) to install the recorded
    | Drug B  |       78 |       47 |
 
    Paste your data starting from the first cell of the **Group** column. Click **Clear table** before pasting a new dataset, so that no old rows are left in the analysis. To try the app with the data above, click **Load example**.
-2. **Choose the p-value adjustment.** It is used when there are three or more groups.
+2. **Choose the p-value adjustment.** This step only appears when there are three or more groups.
 3. **Adjust the plot** in the **Plot appearance** panel.
 4. **Download** the plot and the Excel file.
 

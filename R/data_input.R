@@ -44,9 +44,10 @@ format_cell <- function(x) {
     }
 }
 
-# Check the table. Returns list(data, errors):
+# Check the table. Returns list(data, errors, n_rows):
 # - data: tidy counts (group as a factor in table order), NULL if not usable
 # - errors: messages to show to the user (none if the table is simply empty)
+# - n_rows: number of rows that are not empty, including those with errors
 check_input <- function(input, conditions) {
     text <- lapply(input[input_cols], function(x) {
         x <- trimws(as.character(x))
@@ -61,7 +62,7 @@ check_input <- function(input, conditions) {
         errors <- c(errors, "The two conditions need two different, non-empty names.")
     }
     if (length(used) == 0) {
-        return(list(data = NULL, errors = errors))
+        return(list(data = NULL, errors = errors, n_rows = 0L))
     }
 
     group <- text$group[used]
@@ -91,7 +92,7 @@ check_input <- function(input, conditions) {
     add_row_errors(valid & counts$count1 + counts$count2 == 0, "the row has no nuclei.")
 
     if (length(errors) > 0) {
-        return(list(data = NULL, errors = errors))
+        return(list(data = NULL, errors = errors, n_rows = length(used)))
     }
 
     data <- data.frame(
@@ -99,7 +100,7 @@ check_input <- function(input, conditions) {
         count1 = counts$count1,
         count2 = counts$count2
     )
-    list(data = data, errors = character())
+    list(data = data, errors = character(), n_rows = length(used))
 }
 
 # Paste of a block that includes the header row (as copied from Excel or

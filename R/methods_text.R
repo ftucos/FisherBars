@@ -48,18 +48,17 @@ make_methods_text <- function(stats_result, conditions, signif_label = "stars",
             "Fisher's exact tests (", n_tests, " comparisons)."
         )
     }
-    adjustment <- if (n_tests == 1) {
-        "No adjustment for multiple comparisons was needed, because there was only one comparison."
-    } else if (adjusted) {
+    # NULL (nothing in the text) with a single comparison
+    adjustment <- if (adjusted) {
         paste0(
             "P-values were adjusted for multiple comparisons with ",
             adjust_descriptions[[stats_result$p_adjust]], "."
         )
-    } else {
+    } else if (n_tests > 1) {
         "P-values were not adjusted for multiple comparisons."
     }
 
-    methods <- paste(
+    methods <- paste(c(
         paste0("Statistical analysis was performed in ", software, "."),
         test,
         "Each nucleus was treated as an independent observation.",
@@ -68,7 +67,7 @@ make_methods_text <- function(stats_result, conditions, signif_label = "stars",
             if (adjusted) "An adjusted p-value" else "A p-value", " ≤ ",
             signif_cutoffs[["*"]], " was considered statistically significant."
         )
-    )
+    ), collapse = " ")
 
     # Only describe the significance labels that are in the plot
     is_ns <- stats_result$test_res$Significance == "ns"

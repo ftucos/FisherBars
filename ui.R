@@ -23,13 +23,20 @@ small_select <- function(id, label, choices, selected = choices[[1]]) {
     )
 }
 
-# Card for one of the main steps, with a large numbered title
+# The analysis step is only shown when there are p-values to adjust (server.R)
+needs_adjustment <- "output.needs_adjustment"
+
+# Card for one of the main steps, with a large title. The numbers are only shown
+# when there is more than one step
 step_card <- function(number, title, ...) {
+    step_number <- conditionalPanel(needs_adjustment, class = "step-number", number)
+    step_number$name <- "span"  # a div is not allowed in a title
+
     card(
         class = "step-card",
         card_body(
             fillable = FALSE,
-            h2(class = "step-title", span(class = "step-number", number), title),
+            h2(class = "step-title", step_number, title),
             ...
         )
     )
@@ -223,16 +230,18 @@ page_sidebar(
                     actionButton("example", "Load example", class = "btn-sm")
                 )
             ),
-            step_card(
-                2, "Analysis",
-                p(
-                    class = "text-body-secondary small",
-                    "Two-sided Fisher's exact test. With more than two groups, every pair",
-                    "is compared and the p-values are adjusted."
-                ),
-                radioButtons(
-                    "p_adjust", "P-value adjustment",
-                    adjust_methods, "holm", inline = TRUE
+            conditionalPanel(
+                needs_adjustment,
+                step_card(
+                    2, "Analysis",
+                    p(
+                        class = "text-body-secondary small",
+                        "Every pair of groups is compared with a two-sided Fisher's exact test."
+                    ),
+                    radioButtons(
+                        "p_adjust", "P-value adjustment",
+                        adjust_methods, "holm", inline = TRUE
+                    )
                 )
             )
         ),

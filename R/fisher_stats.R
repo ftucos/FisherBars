@@ -66,9 +66,8 @@ run_fisher_tests <- function(data, p_adjust = "holm") {
     list(
         test_res = res,
         p_adjust = p_adjust,
-        adjust_label = if (nrow(res) == 1) {
-            "Not needed (single comparison)"
-        } else {
+        # NULL with a single comparison: there is nothing to adjust
+        adjust_label = if (nrow(res) > 1) {
             names(adjust_methods)[adjust_methods == p_adjust]
         }
     )
@@ -86,9 +85,12 @@ percent_table <- function(data, conditions) {
         setNames(c("Group", "Total nuclei", paste(conditions, "(%)")))
 }
 
+# The adjusted p-value is only included when there is something to adjust
 stats_table <- function(stats_result) {
+    hidden_cols <- c("Term", if (nrow(stats_result$test_res) == 1) "Adj. p-value")
+
     stats_result$test_res |>
-        select(-Term) |>
+        select(-all_of(hidden_cols)) |>
         rename(
             `Group 1` = group1, `Group 2` = group2,
             `n group 1` = n1, `n group 2` = n2
@@ -129,6 +131,7 @@ write_results_xlsx <- function(file, data, stats_result, conditions, methods_tex
         res <- stats_table(stats_result) |>
             mutate(
                 Test = "Fisher's exact test (two-sided)",
+                # Not added with a single comparison, when it is NULL
                 `P-value adjustment` = stats_result$adjust_label,
                 `Odds ratio of` = paste0(conditions[1], ", group 1 vs group 2")
             )
@@ -147,10 +150,11 @@ write_results_xlsx <- function(file, data, stats_result, conditions, methods_tex
         }
         format_cols("Statistics", res, ratio_cols, "0.000")
         # Full precision is stored, only the display is rounded
-        format_cols("Statistics", res, c("p-value", "Adj. p-value"), "0.0000E+00")
+        p_cols <- intersect(c("p-value", "Adj. p-value"), names(res))
+        format_cols("Statistics", res, p_cols, "0.0000E+00")
         openxlsx::setColWidths(
             wb, "Statistics",
-            cols = match(c("Test", "P-value adjustment", "Odds ratio of"), names(res)),
+            cols = which(names(res) %in% c("Test", "P-value adjustment", "Odds ratio of")),
             widths = 30
         )
     }

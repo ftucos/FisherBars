@@ -64,6 +64,11 @@ function(input, output, session) {
 
     checked <- reactive(check_input(counts_input(), conditions()))
 
+    # With fewer than three groups there is nothing to adjust, so the analysis
+    # step is hidden. Rows with errors count: a typo must not hide it
+    output$needs_adjustment <- reactive(checked()$n_rows > 2)
+    outputOptions(output, "needs_adjustment", suspendWhenHidden = FALSE)
+
     output$input_errors <- renderUI({
         errors <- checked()$errors
         if (length(errors) > 0) {
@@ -115,7 +120,9 @@ function(input, output, session) {
             mutate(
                 across(c(`n group 1`, `n group 2`), \(x) format(x, big.mark = ",", trim = TRUE)),
                 across(
-                    c(`Odds ratio`, `95% CI low`, `95% CI high`, `p-value`, `Adj. p-value`),
+                    any_of(c(
+                        "Odds ratio", "95% CI low", "95% CI high", "p-value", "Adj. p-value"
+                    )),
                     \(x) vapply(x, \(v) if (is.na(v)) "–" else format(v, digits = 3), "")
                 )
             )
