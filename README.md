@@ -68,31 +68,10 @@ The project uses [renv](https://rstudio.github.io/renv/) to install the recorded
 
 The app was designed for nuclei, but the test works for any independent observations with two possible outcomes. You can change the y axis title, but some labels in the app and the Excel file will still say "nuclei".
 
-### Default plot settings
-
-| Setting | Default |
-|---|---|
-| Plot area height | 3 cm |
-| Column width, for each group | 1.5 cm |
-| Lines | 0.75 pt |
-| Axis labels | 8 pt |
-| Axis titles | 10 pt |
-| Significance labels | 8 pt |
-
 ## About the statistics
 
 - **Tests:** p-values, odds ratios and 95% confidence intervals come from `fisher.test()` in R. P-values are adjusted with `p.adjust()` across **all** pairwise comparisons. Hiding non-significant comparisons only changes the plot.
-- **Asterisks:** these are based on the adjusted p-value. With two groups, or with no adjustment, this is the same as the original p-value.
-
-  | Label | P-value |
-  |:---:|---|
-  | ns | > 0.05 |
-  | \* | ≤ 0.05 |
-  | \*\* | ≤ 0.01 |
-  | \*\*\* | ≤ 0.001 |
-  | \*\*\*\* | ≤ 0.0001 |
-
-- **Odds ratios:** these compare the odds of the first condition in group 1 with those in group 2. Their confidence intervals are not adjusted for multiple comparisons. R calculates the two-sided p-value and the interval differently, so they can occasionally disagree near p = 0.05.
+- **Odds ratios:** these compare the odds of the first condition in group 1 with those in group 2. R calculates the two-sided p-value and the interval differently, so they can occasionally disagree near p = 0.05.
 
 > [!IMPORTANT]
 > Fisher's exact test treats every observation as independent. Nuclei from the same animal, well or image usually aren't, and pooling them can make p-values too small. If you have biological replicates, consider an analysis that accounts for them, such as comparing the percentages of each replicate or using a mixed-effects model.
@@ -113,6 +92,3 @@ The app was designed for nuclei, but the test works for any independent observat
 
 [Shiny](https://shiny.posit.co/), [bslib](https://rstudio.github.io/bslib/), [rhandsontable](https://jrowen.github.io/rhandsontable/), [colourpicker](https://github.com/daattali/colourpicker), [dplyr](https://dplyr.tidyverse.org/), [ggplot2](https://ggplot2.tidyverse.org/), [ggh4x](https://teunbrand.github.io/ggh4x/), [ragg](https://ragg.r-lib.org/) and [openxlsx](https://ycphs.github.io/openxlsx/).
 
----
-
-FisherBars is an independent project, not affiliated with or endorsed by GraphPad. GraphPad and Prism are trademarks of their respective owners.
