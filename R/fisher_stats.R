@@ -16,12 +16,14 @@ summarise_percentages <- function(data) {
         )
 }
 
-# Same thresholds as GraphPad Prism
+# Highest p-value for each label. Same thresholds as GraphPad Prism
+signif_cutoffs <- c("****" = 0.0001, "***" = 0.001, "**" = 0.01, "*" = 0.05)
+
 significance_stars <- function(p) {
     as.character(cut(
         p,
-        breaks = c(-Inf, 0.0001, 0.001, 0.01, 0.05, Inf),
-        labels = c("****", "***", "**", "*", "ns")
+        breaks = c(-Inf, signif_cutoffs, Inf),
+        labels = c(names(signif_cutoffs), "ns")
     ))
 }
 
@@ -93,7 +95,8 @@ stats_table <- function(stats_result) {
         )
 }
 
-write_results_xlsx <- function(file, data, stats_result, conditions) {
+# methods_text is the output of make_methods_text()
+write_results_xlsx <- function(file, data, stats_result, conditions, methods_text) {
     wb <- openxlsx::createWorkbook()
     header <- openxlsx::createStyle(
         textDecoration = "bold", border = "bottom", wrapText = TRUE, valign = "center"
@@ -151,6 +154,23 @@ write_results_xlsx <- function(file, data, stats_result, conditions) {
             widths = 30
         )
     }
+
+    methods <- data.frame(
+        Section = c("Methods", "Figure legend"),
+        Text = unname(methods_text[c("methods", "figure")])
+    )
+    add_sheet("Methods", methods)
+    openxlsx::setColWidths(wb, "Methods", cols = 2, widths = 100)
+    openxlsx::addStyle(
+        wb, "Methods", openxlsx::createStyle(wrapText = TRUE, valign = "top"),
+        rows = seq_len(nrow(methods)) + 1, cols = 1:2, gridExpand = TRUE
+    )
+    # Excel does not always adapt the height of rows with wrapped text
+    openxlsx::setRowHeights(
+        wb, "Methods",
+        rows = seq_len(nrow(methods)) + 1,
+        heights = 16 * (ceiling(nchar(methods$Text) / 90) + 1)
+    )
 
     openxlsx::saveWorkbook(wb, file, overwrite = TRUE)
 }

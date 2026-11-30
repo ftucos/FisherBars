@@ -121,6 +121,22 @@ function(input, output, session) {
             )
     })
 
+    # Methods -----------------------------------------------------------------
+
+    methods_text <- reactive({
+        make_methods_text(stats_result(), conditions(), input$signif_label, input$hide_ns)
+    })
+
+    output$methods <- renderUI({
+        text <- methods_text()
+        tagList(
+            h4(class = "methods-title", "Statistical analysis"),
+            p(class = "methods-text", text[["methods"]]),
+            h4(class = "methods-title", "Figure legend"),
+            p(class = "methods-text mb-0", text[["figure"]])
+        )
+    })
+
     # Plot --------------------------------------------------------------------
 
     number_input <- function(id, label, min, max) {
@@ -203,7 +219,9 @@ function(input, output, session) {
     output$save_xlsx <- downloadHandler(
         filename = file_name("xlsx"),
         content = function(file) {
-            write_results_xlsx(file, counts(), stats_result(), conditions())
+            write_results_xlsx(
+                file, counts(), stats_result(), conditions(), methods_text()
+            )
         }
     )
 }

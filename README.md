@@ -27,7 +27,8 @@ Five groups already mean 10 tables, and you have to repeat the steps whenever th
 - **Plot:** bars filled to 100%, with the number of nuclei below each group name. Show asterisks, adjusted p-values or no labels, and hide non-significant comparisons if you want.
 - **Exact sizes:** set the height of the plot area and the width of each column in cm. Significance bars are drawn above the plot area, so they don't squash it.
 - **Customisation:** change the colours, font, text sizes, line thickness, bar width, axis titles, label angle and legend.
-- **Export:** save the plot as PNG (300, 600 or 1200 dpi) or PDF, and the raw data, percentages and statistics as an Excel file.
+- **Methods text:** get a ready-to-copy description of the analysis and a figure legend. They include the R version, the test and the p-value adjustment you chose, and update with your data and settings.
+- **Export:** save the plot as PNG (300, 600 or 1200 dpi) or PDF, and the raw data, percentages, statistics and methods text as an Excel file.
 
 ![The FisherBars app with example data](images/app_screenshot.png)
 
@@ -84,6 +85,7 @@ The app was designed for nuclei, but the test works for any independent observat
 | `ui.R`, `server.R` | Shiny app |
 | `R/data_input.R` | Reading and checking the input table |
 | `R/fisher_stats.R` | Percentages, statistics and Excel export |
+| `R/methods_text.R` | Methods text and figure legend |
 | `R/fisher_plot.R` | Plot, figure size, and PNG and PDF export |
 | `R/adjust_signif_position.R` | Position of the significance bars |
 | `renv.lock` | Package versions |

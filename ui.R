@@ -49,6 +49,9 @@ styles <- "
 .section-title { margin: 0; font-size: 1.25rem; font-weight: 600; }
 .results-title { margin: 0; font-size: 1rem; font-weight: 600; }
 
+.methods-title { margin-bottom: 0.25rem; font-size: 0.875rem; font-weight: 600; }
+.methods-text { max-width: 80ch; }
+
 /* The columns go one below the other when there is not enough space */
 .main-grid {
     display: grid; gap: 1rem; align-items: start; margin-bottom: 1rem;
@@ -81,6 +84,38 @@ styles <- "
 .plot-settings .shiny-input-container { width: 100%; min-width: 0; margin-bottom: 0.75rem; }
 .plot-settings .bslib-grid { gap: 0.75rem; }
 .plot-settings .bslib-grid > * { min-width: 0; }
+"
+
+# Copies the two paragraphs of the methods. The fallback is for browsers that
+# do not give access to the clipboard (e.g. the app is not served with https)
+copy_methods_js <- "
+function copyMethods(button) {
+    var paragraphs = document.querySelectorAll('#methods .methods-text');
+    if (paragraphs.length === 0) return;
+    var text = Array.from(paragraphs).map(function(p) { return p.textContent; }).join('\\n\\n');
+    var show = function(label) {
+        button.textContent = label;
+        setTimeout(function() { button.textContent = 'Copy text'; }, 2000);
+    };
+    var fallback = function() {
+        var area = document.createElement('textarea');
+        area.value = text;
+        area.style.position = 'fixed';
+        area.style.opacity = 0;
+        document.body.appendChild(area);
+        area.select();
+        var copied = false;
+        try { copied = document.execCommand('copy'); } catch (e) {}
+        area.remove();
+        button.focus();
+        show(copied ? 'Copied' : 'Select and copy the text');
+    };
+    if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(function() { show('Copied'); }, fallback);
+    } else {
+        fallback();
+    }
+}
 "
 
 plot_settings <- sidebar(
@@ -161,7 +196,7 @@ page_sidebar(
     fillable = FALSE,
     sidebar = plot_settings,
 
-    tags$head(tags$style(HTML(styles))),
+    tags$head(tags$style(HTML(styles)), tags$script(HTML(copy_methods_js))),
 
     div(
         class = "main-grid",
@@ -239,11 +274,23 @@ page_sidebar(
         card_body(fillable = FALSE, div(class = "table-responsive", tableOutput("percentages")))
     ),
     card(
+        class = "mb-3",
         card_header(h3(class = "results-title", "Fisher's exact test")),
         card_body(
             fillable = FALSE,
             textOutput("stats_info"),
             div(class = "table-responsive", tableOutput("stats"))
         )
+    ),
+    card(
+        card_header(
+            class = "d-flex justify-content-between align-items-center",
+            h3(class = "results-title", "Methods"),
+            tags$button(
+                type = "button", class = "btn btn-default btn-sm",
+                onclick = "copyMethods(this)", `aria-live` = "polite", "Copy text"
+            )
+        ),
+        card_body(fillable = FALSE, uiOutput("methods"))
     )
 )
